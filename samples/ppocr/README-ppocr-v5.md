@@ -2055,10 +2055,10 @@ python3 ../../evaluation/ppocr-v5/rec_eval.py \
 
 ```bash
 #单张图片结果示例
-[('SUPER', 0.95751953125)]
+[('SUPER', 0.957714855670929)]
 
 #统计精度结果示例
-metric:  {'ExactMatch': 0.7032, 'CharMatch': 0.8458}
+metric:  {'ExactMatch': 0.7258, 'CharMatch': 0.8688}
 ```
 
 #### text_rec_prof.py 命令行参数说明

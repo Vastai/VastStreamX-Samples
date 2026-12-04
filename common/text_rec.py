@@ -26,7 +26,8 @@ class BaseRecLabelDecode(object):
                 lines = fin.readlines()
                 for line in lines:
                     line = line.decode("utf-8").strip("\n").strip("\r\n")
-                    self.character_str.append(line)
+                    if line:
+                        self.character_str.append(line)
             if use_space_char:
                 self.character_str.append(" ")
             dict_character = list(self.character_str)
@@ -38,7 +39,7 @@ class BaseRecLabelDecode(object):
         for i, char in enumerate(dict_character):
             self.dict[char] = i
         self.character = dict_character
-
+        self.num_classes = len(self.character)
     def pred_reverse(self, pred):
         pred_re = []
         c_current = ""
@@ -99,8 +100,17 @@ class CTCLabelDecode(BaseRecLabelDecode):
         super(CTCLabelDecode, self).__init__(character_dict_path, use_space_char)
 
     def __call__(self, preds, label=None, *args, **kwargs):
-        preds_idx = preds.argmax(axis=2)
-        preds_prob = preds.max(axis=2)
+        
+        preds = preds[..., :self.num_classes]
+
+        preds_idx = np.zeros(preds.shape[:2], dtype=np.int64)
+        preds_prob = np.zeros(preds.shape[:2], dtype=np.float32)
+        for j in range(self.num_classes):
+            cur_score = preds[..., j].astype(np.float32)
+            mask = cur_score > preds_prob
+            preds_prob = np.where(mask, cur_score, preds_prob)
+            preds_idx = np.where(mask, j, preds_idx)
+
         text = self.decode(preds_idx, preds_prob, is_remove_duplicate=True)
         if label is None:
             return text
@@ -123,7 +133,7 @@ class TextRecognizer(ModelCV):
         hw_config="",
     ) -> None:
         super().__init__(model_prefix, vdsp_config, batch_size, device_id, hw_config)
-        self.decoder = CTCLabelDecode(label_path, True)
+        self.decoder = CTCLabelDecode(label_path, False)
         self.model_in_width = self.model_.input_shape[0][3]
         self.model_in_height = self.model_.input_shape[0][2]
 
