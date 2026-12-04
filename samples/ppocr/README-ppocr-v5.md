@@ -44,8 +44,8 @@
 |    来源   | [github](https://github.com/PaddlePaddle/PaddleOCR/blob/v3.5.0/docs/version3.x/algorithm/PP-OCRv5/PP-OCRv5.md)  [modelzoo](https://github.com/Vastai/VastModelZOO/blob/main/cv/text_recognition/ppocr_v5_rec/README.md)|
 |  输入 shape |    (1,3,48,320)    |
 | INT8量化方式 |   percentile          |
-|  ONNX精度(fixed shape) | {'ExactMatch': 0.7548, 'CharMatch': 0.8759} |
-|  VACC FP16  精度(mobile) | {'ExactMatch': 0.7871, 'CharMatch': 0.8979} |
+|  ONNX精度(fixed shape, mobile) | {'ExactMatch': 0.6903, 'CharMatch': 0.8546} |
+|  VACC FP16  精度(mobile) | {'ExactMatch': 0.7258, 'CharMatch': 0.8687} |
 |  VACC INT8  精度(mobile)  | - |
 
 ## C++ Sample
@@ -976,7 +976,7 @@ python3 ../evaluation/ppocr-v5/rec_eval.py \
 
 精度结果
 
-```
+```text
 metric:  {'ExactMatch': 0.7226, 'CharMatch': 0.861}
 ```
 
